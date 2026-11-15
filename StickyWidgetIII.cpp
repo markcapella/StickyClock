@@ -40,9 +40,10 @@ XHelper* mXHelper = nullptr;
 
 XftFont* mFont = nullptr;
 int mFontSize = -1;
+
 RecentsHelper* mRecentsHelper = nullptr;
 SettingsHelper* mSettingsHelper = nullptr;
-
+OpenboxHelper* mOpenboxHelper = nullptr;
 StickyWindow* mStickyWindow = nullptr;
 
 XImage* mPinInXImage = nullptr;
@@ -103,9 +104,11 @@ main(int argc, char** argv) {
         return true;
     }
 
-    // Init Font global, Settings & App & Png Helpers.
+    // Init Helpers.
     mSettingsHelper = new SettingsHelper();
     mSettingsHelper->ensureSettingsAreConfigurable();
+
+    mOpenboxHelper = new OpenboxHelper();
 
     // Init Fonts.
     mFontSize = mSettingsHelper->getIntSetting(
@@ -120,12 +123,13 @@ main(int argc, char** argv) {
 
     // Open the window & run.
     mStickyWindow = new StickyWindow();
-    if (mStickyWindow->getX11Window() != None) {
+    if (mStickyWindow->getX11Window()) {
         mStickyWindow->run();
     }
 
     // Cleanup & done.
     delete mStickyWindow;
+    delete mOpenboxHelper;
     delete mSettingsHelper;
     delete mRecentsHelper;
 

@@ -22,13 +22,22 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QDialog(parent) {
     TITLE += " Settings";
     setWindowTitle(QString(TITLE));
 
-    // Set the window attributes, create controls & center.
+    // Create dialog, forms, & controls.
+    mFormLayout = new QFormLayout();
+    mFormLayout->setContentsMargins(0, FORM_TOP_BOTTOM_SPACING,
+        0, FORM_TOP_BOTTOM_SPACING);
+    mFormLayout->setVerticalSpacing(FORM_LAYOUT_ROW_SPACING);
+    mFormLayout->setLabelAlignment(Qt::AlignRight);
+    mFormLayout->setFormAlignment(Qt::AlignLeft);
+
     createConfigDialog();
-    mFormLayout->setFormAlignment(Qt::AlignCenter);
 
     // Add the formlayout to a formcontainer.
     QWidget* formContainer = new QWidget();
-    formContainer->setLayout(mFormLayout);
+    QHBoxLayout* containerLayout = new QHBoxLayout(formContainer);
+    containerLayout->addStretch();
+    containerLayout->addLayout(mFormLayout);
+    containerLayout->addStretch();
 
     // Add the formcontainer to a scrollarea.
     QScrollArea* scrollArea = new QScrollArea();
@@ -228,11 +237,6 @@ ConfigDialog::updateConfigDialog() {
  */
 void
 ConfigDialog::createConfigDialog() {
-    // Build form.
-    mFormLayout = new QFormLayout();
-    mFormLayout->setContentsMargins(0, FORM_TOP_BOTTOM_SPACING,
-        0, FORM_TOP_BOTTOM_SPACING);
-    mFormLayout->setVerticalSpacing(FORM_LAYOUT_ROW_SPACING);
 
     const int SETTINGS_SIZE = SettingsHelper::PROPERTIES.size();
     for (int i = 0; i < SETTINGS_SIZE; i++) {

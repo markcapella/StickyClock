@@ -14,7 +14,7 @@ set(APP_NAME "StickyClock")
 set(APP_DESC "A simple desktop Clock app roughly in the style of")
 set(APP_DESC "${APP_DESC} a KDE Plasmoid.")
 
-set(APP_VERSION "26.10.24")
+set(APP_VERSION "26.11.15")
 set(APP_VERSION_MINOR "00")
 
 set(APP_AUTHOR "Mark James Capella")
@@ -117,8 +117,8 @@ set(WIDGET_SOURCES
     Canvas.cpp
     PinButton.cpp QuitButton.cpp MoveButton.cpp SizeButton.cpp
     ConfigDialog.cpp ColorButton.cpp AboutDialog.cpp ConfigButton.cpp
-    SettingsHelper.cpp RecentsHelper.cpp DisplayHelper.cpp XHelper.cpp
-    StickyWindow.cpp StickyWidgetIII.cpp
+    RecentsHelper.cpp SettingsHelper.cpp OpenboxHelper.cpp
+    DisplayHelper.cpp XHelper.cpp StickyWindow.cpp StickyWidgetIII.cpp
 )
 
 # Final executable.

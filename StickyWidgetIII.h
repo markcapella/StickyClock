@@ -86,7 +86,7 @@ extern int mFontSize;
 
 extern RecentsHelper* mRecentsHelper;
 extern SettingsHelper* mSettingsHelper;
-
+extern OpenboxHelper* mOpenboxHelper;
 extern StickyWindow* mStickyWindow;
 
 extern XImage* mPinInXImage;
