@@ -916,6 +916,24 @@ StickyWindow::handleX11EventQueue() {
                 unPressAllWindowButtons();
                 mIsMouseClicked = false;
                 break;
+
+            // Set cursor of relevant control on window entry.
+            case EnterNotify: {
+                const QPoint CROSSING_POS(event.xcrossing.x,
+                    event.xcrossing.y);
+                for (Button* button : mButtons) {
+                    if (button->getQRect().contains(CROSSING_POS)) {
+                        //button->setCursor(getX11Window());
+                        break;
+                    }
+                }
+                break;
+            }
+
+            // Reset cursor on window exit.
+            case LeaveNotify: {
+                break;
+            }
         }
     }
     return false;

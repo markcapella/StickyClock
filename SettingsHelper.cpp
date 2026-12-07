@@ -137,6 +137,28 @@ SettingsHelper::setCanvasHeight(const double height) {
 }
 
 /**
+ * Getters & Setters for Config Dialog w & h.
+ */
+double
+SettingsHelper::getConfigDialogWidth() {
+    return getQSettings()->value("configDialogWidth", 450).toDouble();
+}
+
+void
+SettingsHelper::setConfigDialogWidth(const double width) {
+    getQSettings()->setValue("configDialogWidth", width);
+}
+
+double
+SettingsHelper::getConfigDialogHeight() {
+    return getQSettings()->value("configDialogHeight", 630).toDouble();
+}
+void
+SettingsHelper::setConfigDialogHeight(const double height) {
+    getQSettings()->setValue("configDialogHeight", height);
+}
+
+/**
  * Getters & setters of window config mode.
  */
 bool

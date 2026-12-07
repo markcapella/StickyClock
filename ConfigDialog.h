@@ -17,9 +17,6 @@ class ConfigDialog : public QDialog {
     Q_OBJECT
 
     public:
-        static inline const int CONFIG_DIALOG_WIDTH = 450;
-        static inline const int CONFIG_DIALOG_HEIGHT = 630;
-
         static inline const int FORM_TOP_BOTTOM_SPACING = 15;
         static inline const int FORM_LAYOUT_ROW_SPACING = 8;
 
@@ -49,20 +46,6 @@ class ConfigDialog : public QDialog {
         void updateConfigDialog();
 
     private:
-        Window mWindow = None;
-        Atom mConfigDialogUpdated{};
-
-        QFormLayout* mFormLayout = nullptr;
-        QVBoxLayout* mMainLayout = nullptr;
-
-        QDialogButtonBox* mConfigButtonBox = nullptr;
-
-        QPushButton* mAboutButton = nullptr;
-        QPushButton* mOkButton = nullptr;
-        QPushButton* mCancelButton = nullptr;
-
-        QDialog* mAboutDialog = nullptr;
-
         /**
          * Build the UI form layout.
          */
@@ -80,7 +63,27 @@ class ConfigDialog : public QDialog {
         void sendConfigDialogUpdatedEvent();
 
         /**
+         * Keep users preferred Dialog size.
+         */
+        void resizeEvent(QResizeEvent* event) override;
+
+        /**
          * Show this apps "About" dialog.
          */
         void showAboutDialog();
+
+        // Members.
+        Window mWindow = None;
+        Atom mConfigDialogUpdated{};
+
+        QFormLayout* mFormLayout = nullptr;
+        QVBoxLayout* mMainLayout = nullptr;
+
+        QDialogButtonBox* mConfigButtonBox = nullptr;
+
+        QPushButton* mAboutButton = nullptr;
+        QPushButton* mOkButton = nullptr;
+        QPushButton* mCancelButton = nullptr;
+
+        QDialog* mAboutDialog = nullptr;
 };

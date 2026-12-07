@@ -8,8 +8,8 @@
  */
 ConfigDialog::ConfigDialog(QWidget* parent) : QDialog(parent) {
     setWindowFlags(Qt::Dialog | Qt::Tool);
-    resize(CONFIG_DIALOG_WIDTH, CONFIG_DIALOG_HEIGHT);
-    setFixedSize(size());
+    resize(mSettingsHelper->getConfigDialogWidth(),
+        mSettingsHelper->getConfigDialogHeight());
 
     // Set the window title.
     const QString FIRST_RECENTS_NAME = mRecentsHelper->RECENTS_NAMES[0];
@@ -476,6 +476,19 @@ ConfigDialog::sendConfigDialogUpdatedEvent() {
 
     XSendEvent(mDisplay, getWindow(), False, NoEventMask, &event);
     XFlush(mDisplay);
+}
+
+/**
+ * Keep users preferred Dialog size.
+ */
+void
+ConfigDialog::resizeEvent(QResizeEvent* event) {
+    QDialog::resizeEvent(event);
+
+    // Handle new dialog size.
+    const QSize CONFIG_SIZE = event->size();
+    mSettingsHelper->setConfigDialogWidth(CONFIG_SIZE.width());
+    mSettingsHelper->setConfigDialogHeight(CONFIG_SIZE.height());
 }
 
 /**
