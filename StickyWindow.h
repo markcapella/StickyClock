@@ -117,17 +117,6 @@ class StickyWindow {
         void drawAllWindowButtons();
 
         /**
-         * Cursor watcher detects user actions. Optimizes for
-         * cursor location, but requires reset on x11 activity.
-         */
-        void makeAnyHoveredControlButtonVisible(const bool optimize);
-
-        /**
-         * Setter for all other Hovered ControlButton visibility state.
-         */
-        void setHoveredControlButtonVisibility(const QPoint position);
-
-        /**
          * Set visibility state of the four corner control buttons on
          * or off based on ConfigMode and update auto hide timer.
          */
@@ -237,6 +226,18 @@ class StickyWindow {
          * On scroll down, reload font with new decreased size.
          */
         void decreaseFontSize();
+
+        /**
+         * Set visibility of hovered control button when first
+         * hovered in window, or during mouse movement in window.
+         */
+        void setHoveredButtonVisible(const XEvent event);
+
+        /**
+         * Reset control button visibility when no longer
+         * hovered in window.
+         */
+        void unsetHoveredButtonVisibility();
 
         // Members.
         Window mX11Window = None;

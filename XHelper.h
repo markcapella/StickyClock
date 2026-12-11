@@ -220,29 +220,6 @@ class XHelper {
         bool isWindowDock(const Window window);
 
         /**
-         * Determines if the mouse is hovered over the window's client area,
-         * respecting overlapping windows, frame decorations, and X11 input
-         * shape regions.
-         */
-        bool isWindowHoveredAtPos(const Window stickyWindow,
-            const QRect rect, const QPoint pos);
-
-        /**
-         * Determines whether a specified target window receives hover.
-         * That means accept input at the given coordinates, accounting
-         * for client boundaries, input shape extensions, and visibility.
-         */
-        bool doesWindowReceiveClickAtPosition(const Window targetWindow,
-            const int rootPosX, const int rootPosY);
-
-        /**
-         * This method determines if the mouse is hovered above window
-         * and capable of clicking it in ControlButton rect @ point.
-         */
-        bool isWindowClickableInControlButton(const Window stickyWindow,
-            const QRect rect, const QPoint pos);
-
-        /**
          * Find toplevel for reparented decorations.
          */
         Window getToplevelOfWindow(const Window window);

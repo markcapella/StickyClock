@@ -192,9 +192,6 @@ StickyWindow::run() {
             break;
         }
 
-        // Custom hover logic for controls.
-        makeAnyHoveredControlButtonVisible(true);
-
         // Draw App canvas.
         if (mCanvas->updateCanvas()) {
             draw();
@@ -469,136 +466,22 @@ StickyWindow::drawAllWindowButtons() {
     lock_guard<recursive_mutex> lock(mButtonsMutLock);
 
     vector<XRectangle> rects;
-    const int BUTTONS_END = mButtons.size();
-    for (int i = 0; i < BUTTONS_END; i++) {
-        if (mButtons[i]->isVisible()) {
-            mButtons[i]->draw(getX11Window());
+    for (Button* button : mButtons) {
+        const XRectangle INPUT_REGION { .x = (short) button->getX(),
+            .y = (short) button->getY(), .width = (unsigned short)
+            button->getWidth(), .height = (unsigned short)
+            button->getHeight()
+        };
+        rects.push_back(INPUT_REGION);
 
-            XRectangle buttonInputRegion {
-                .x = (short) mButtons[i]->getX(),
-                .y = (short) mButtons[i]->getY(),
-                .width = (unsigned short) mButtons[i]->getWidth(),
-                .height = (unsigned short) mButtons[i]->getHeight()
-            };
-            rects.push_back(buttonInputRegion);
+        if (button->isVisible()) {
+            button->draw(getX11Window());
         }
     }
-
-    // Explicitly set an empty input.
-    if (!rects.empty()) {
-        XShapeCombineRectangles(mDisplay, mX11Window, ShapeInput,
-            0, 0, rects.data(), rects.size(), ShapeSet, Unsorted);
-    } else {
-        XRectangle emptyRect = {0, 0, 0, 0};
-        XShapeCombineRectangles(mDisplay, mX11Window, ShapeInput,
-            0, 0, &emptyRect, 0, ShapeSet, Unsorted);
-    }
+    XShapeCombineRectangles(mDisplay, mX11Window, ShapeInput,
+        0, 0, rects.data(), rects.size(), ShapeSet, Unsorted);
 
     XFlush(mDisplay);
-}
-
-/**
- * Cursor watcher makes visible any Pin button or corner
- * Control button visible the mouse is hovering.
- */
-void
-StickyWindow::makeAnyHoveredControlButtonVisible(const bool optimize) {
-    // Find the cursor location relative to the root window.
-    Window rootWindow = None; int rootX = -1; int rootY = -1;
-    Window window = None; int winX = -1; int winY = -1;
-    unsigned int clickStatus = 0;
-    if (!XQueryPointer(mDisplay, DefaultRootWindow(mDisplay),
-        &rootWindow, &window, &rootX, &rootY, &winX, &winY,
-        &clickStatus)) {
-        cout << XCOLOR_YELLOW << APP_NAME << ": Failed to query "
-            "Cursor location." << XCOLOR_NORMAL << endl;
-        return;
-    }
-
-    // If the mouse hasn't moved, don't re-check the location.
-    // Some x11 events require us to re-check the cursor ray-cast.
-    mCursorHoverPosition = QPoint(rootX, rootY);
-    if (optimize && mCursorPrevHoverPosition == mCursorHoverPosition) {
-        return;
-    }
-    mCursorPrevHoverPosition = mCursorHoverPosition;
-
-    // Early out if not hovered anywhere.
-    const QRect WINDOW_RECT = QRect(mSettingsHelper->getWindowXPos(),
-        mSettingsHelper->getWindowYPos(), mSettingsHelper->
-        getWindowWidth(), mSettingsHelper->getWindowHeight());
-
-    const bool IS_WINDOW_HOVERED = mXHelper->isWindowHoveredAtPos(
-        getX11Window(), WINDOW_RECT, mCursorHoverPosition);
-
-    const bool ENABLE_PIN_ON_WINDOW_HOVER = mSettingsHelper->
-        getBoolSetting(SettingsHelper::SHOW_PIN_ON_WINDOW_HOVER);
-
-    // Set visibility for Pin Button control. It's visible on
-    // window hovered and pinButtonEnabled or pinButton hovered.
-    const QRect PIN_BUTTON_RECT = QRect(
-        mSettingsHelper->getWindowXPos() + mButtons[0]->getX(),
-        mSettingsHelper->getWindowYPos() + mButtons[0]->getY(),
-        mButtons[0]->getWidth(), mButtons[0]->getHeight());
-
-    const bool IS_PIN_BOTTON_CLICKABLE = mXHelper->
-        isWindowClickableInControlButton(getX11Window(),
-        PIN_BUTTON_RECT, mCursorHoverPosition);
-
-    const bool PIN_VISIBILITY = IS_PIN_BOTTON_CLICKABLE ||
-        (IS_WINDOW_HOVERED && ENABLE_PIN_ON_WINDOW_HOVER);
-
-    if (mPinButton->isVisible() != PIN_VISIBILITY) {
-        mPinButton->setVisible(PIN_VISIBILITY);
-        draw();
-    }
-
-    // Set visibility for all other controls.
-    setHoveredControlButtonVisibility(mCursorHoverPosition);
-}
-
-/**
- * Setter for all other Hovered ControlButton visibility state.
- */
-void
-StickyWindow::setHoveredControlButtonVisibility(
-    const QPoint position) {
-    lock_guard<recursive_mutex> lock(mButtonsMutLock);
-
-    // Pin button = 0, controls start @ 1;
-    const bool CONFIG_MODE = mSettingsHelper->getConfigMode();
-
-    bool redrawRequired = false;
-
-    // Set visible hovered, clear all others.
-    const int BUTTONS_COUNT = mButtons.size();
-    for (int i = 1; i < BUTTONS_COUNT; i++) {
-        const QRect BUTTON_RECT = QRect(
-            mSettingsHelper->getWindowXPos() + mButtons[i]->getX(),
-            mSettingsHelper->getWindowYPos() + mButtons[i]->getY(),
-            mButtons[i]->getWidth(), mButtons[i]->getHeight());
-
-        const bool PIN_VISIBILITY =
-            mXHelper->isWindowClickableInControlButton(getX11Window(),
-                BUTTON_RECT, position);
-
-        if (PIN_VISIBILITY) {
-            if (!mButtons[i]->isVisible()) {
-                mButtons[i]->setVisible(true);
-                redrawRequired = true;
-            }
-        } else {
-            if (mButtons[i]->isVisible() != CONFIG_MODE) {
-                mButtons[i]->setVisible(CONFIG_MODE);
-                redrawRequired = true;
-            }
-        }
-    }
-
-    // One final draw for any affected.
-    if (redrawRequired) {
-        draw();
-    }
 }
 
 /**
@@ -611,7 +494,7 @@ StickyWindow::updateAutoHideControlsTimer() {
 
     // Pin button = 0, controls start @ 1;
     const bool CONFIG_MODE = mSettingsHelper->getConfigMode();
-    for (int i = 1; i < mButtons.size(); i++) {
+    for (int i = 0; i < mButtons.size(); i++) {
         mButtons[i]->setVisible(CONFIG_MODE);
     }
 
@@ -758,10 +641,7 @@ StickyWindow::handleX11EventQueue() {
     while (XPending(mDisplay)) {
         XNextEvent(mDisplay, &event);
 
-        // Reset control buttons hover visibility.
-        makeAnyHoveredControlButtonVisible(false);
-
-        switch (event.type) {
+       switch (event.type) {
 
             // Detect root window or desktop property changes.
             case PropertyNotify:
@@ -822,7 +702,7 @@ StickyWindow::handleX11EventQueue() {
                     event.xconfigure.width, event.xconfigure.height);
                 break;
 
-            case MotionNotify:
+            case MotionNotify: {
                 // Are we moving or sizing the window?
                 if (mIsMouseClicked) {
                     if (isPressedButtonDraggable()) {
@@ -835,8 +715,14 @@ StickyWindow::handleX11EventQueue() {
                             event.xmotion.y_root));
                         break;
                     }
+                    break;
                 }
+
+                // Set visibility of hovered control button
+                // during mouse movement in window.
+                setHoveredButtonVisible(event);
                 break;
+            }
 
             case ButtonPress:
                 // Raise or lower Font size on controls scroll.
@@ -917,21 +803,17 @@ StickyWindow::handleX11EventQueue() {
                 mIsMouseClicked = false;
                 break;
 
-            // Set cursor of relevant control on window entry.
+            // Set visibility of hovered control button
+            // when first hovered in window.
             case EnterNotify: {
-                const QPoint CROSSING_POS(event.xcrossing.x,
-                    event.xcrossing.y);
-                for (Button* button : mButtons) {
-                    if (button->getQRect().contains(CROSSING_POS)) {
-                        //button->setCursor(getX11Window());
-                        break;
-                    }
-                }
+                setHoveredButtonVisible(event);
                 break;
             }
 
-            // Reset cursor on window exit.
+            // Reset control button visibility when
+            // no longer hovered in window.
             case LeaveNotify: {
+                unsetHoveredButtonVisibility();
                 break;
             }
         }
@@ -1299,5 +1181,60 @@ StickyWindow::updateFontSizeOnChange() {
     // grabs a pointer for itself & destroys it later.
     if (match) {
         XftPatternDestroy(match);
+    }
+}
+
+/**
+ * Set visibility of hovered control button when first
+ * hovered in window, or during mouse movement in window.
+ */
+void
+StickyWindow::setHoveredButtonVisible(const XEvent event) {
+    lock_guard<recursive_mutex> lock(mButtonsMutLock);
+
+    const QPoint CURSOR_POSITION = QPoint(event.xcrossing.x,
+        event.xcrossing.y);
+    const bool CONFIG_MODE = mSettingsHelper->getConfigMode();
+
+    bool redrawRequired = false;
+    for (Button* button : mButtons) {
+        if (button->getQRect().contains(CURSOR_POSITION)) {
+            if (!button->isVisible()) {
+                button->setVisible(true);
+                redrawRequired = true;
+            }
+        } else {
+            if (button->isVisible() != CONFIG_MODE) {
+                button->setVisible(CONFIG_MODE);
+                redrawRequired = true;
+            }
+        }
+    }
+
+    if (redrawRequired) {
+        draw();
+    }
+}
+
+/**
+ * Reset control button visibility when no longer
+ * hovered in window.
+ */
+void
+StickyWindow::unsetHoveredButtonVisibility() {
+    lock_guard<recursive_mutex> lock(mButtonsMutLock);
+
+    const bool CONFIG_MODE = mSettingsHelper->getConfigMode();
+
+    bool redrawRequired = false;
+    for (Button* button : mButtons) {
+        if (button->isVisible() != CONFIG_MODE) {
+            button->setVisible(CONFIG_MODE);
+            redrawRequired = true;
+        }
+    }
+
+    if (redrawRequired) {
+        draw();
     }
 }
