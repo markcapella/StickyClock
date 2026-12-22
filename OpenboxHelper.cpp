@@ -54,6 +54,23 @@ OpenboxHelper::ensureOnTopOrOnBottomForOpenbox(const Window window) {
 }
 
 /**
+ * Openbox tries to change desktop of window. We force reset it.
+ */
+void
+OpenboxHelper::ensureWindowOnAllDesktops(const Window window) {
+    if (mXHelper->getWindowManagerName() != "Openbox") {
+        return;
+    }
+
+    // Ensure window stays on ALL desktops.
+    if (mXHelper->getWindowDesktop(window) != -1) {
+        mXHelper->setWindowDesktop(window, -1);
+        // cout << "OpenboxHelper just reset Widget to all desktops." <<
+        //     endl;
+    }
+}
+
+/**
  * Openbox won't move an undecorated DOCK WINDOW type to
  * Top, so we do it ourselves.
  */

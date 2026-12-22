@@ -174,6 +174,16 @@ class StickyWindow {
         bool handleX11EventQueue();
 
         /**
+         * Handles visible desktop changes.
+         */
+        void handleDesktopChange();
+
+        /**
+         * Handles window desktop assignment changes.
+         */
+        void handleWindowDesktopChange();
+
+        /**
          * Ensure window opens on valid remembered desktop.
          */
         void rangeCheckPreferredDesktopSetting();

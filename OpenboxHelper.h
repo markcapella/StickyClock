@@ -35,6 +35,11 @@ class OpenboxHelper {
          */
         void ensureOnTopOrOnBottomForOpenbox(const Window window);
 
+        /**
+         * Openbox tries to change desktop of window. We force reset it.
+         */
+        void ensureWindowOnAllDesktops(const Window window);
+
     private:
         /**
          * Openbox won't move an undecorated DOCK WINDOW type to
