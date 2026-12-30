@@ -900,6 +900,8 @@ StickyWindow::receiveConfigDialogUpdatedEvent() {
     rangeCheckPreferredDesktopSetting();
 
     updateFontSizeOnChange();
+
+    draw();
 }
 
 /**
