@@ -22,6 +22,9 @@ class ConfigDialog : public QDialog {
 
         static inline const QString ABOUT_STRING = "About";
 
+        const QStringList CORNER_OPTIONS = { "Top-Left", "Top-Right",
+            "Bottom-Left", "Bottom-Right" };
+
         // Constructor.
         explicit ConfigDialog(QWidget* parent = nullptr);
 

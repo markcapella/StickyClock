@@ -23,7 +23,7 @@ StickyWindow::StickyWindow() {
         CONFIG_DIALOG_UPDATED_EVENT.c_str(), False);
 
     // Create & set base x11 window.
-    setX11Window(createX11Window());
+    createX11Window();
 
     // Create control buttons.
     createAllWindowButtons();
@@ -32,16 +32,26 @@ StickyWindow::StickyWindow() {
     mCanvas = new Canvas(getX11Window(), mVisualInfoStruct.visual,
         mColorMap);
 
-    // Create autohide timer for control buttons.
-    mAutoHideControlsTimer = make_unique<QTimer>();
-    mAutoHideControlsTimer->setSingleShot(true);
+    // Create autoshow controls timer.
+    mAutoShowControlsTimer = make_unique<QTimer>();
+    mAutoShowControlsTimer->setTimerType(Qt::PreciseTimer);
+    mAutoShowControlsTimer->setInterval(5);
+    QObject::connect(mAutoShowControlsTimer.get(), &QTimer::timeout,
+        [this] () {
+        checkAutoShowCorner();
+    });
 
+    // Create autohide controls timer.
+    mAutoHideControlsTimer = make_unique<QTimer>();
+    mAutoShowControlsTimer->setInterval(150);
+    mAutoHideControlsTimer->setSingleShot(true);
     QObject::connect(mAutoHideControlsTimer.get(), &QTimer::timeout,
         [this] () {
         setConfigModeOff();
     });
 
     // Then set control buttons visibility.
+    updateAutoShowControlsTimer();
     updateAutoHideControlsTimer();
 }
 
@@ -213,14 +223,6 @@ StickyWindow::getX11Window() const {
     }
 
     return mX11Window;
-}
-
-/**
- * Private method sets StickyWindows internal x11 window.
- */
-void
-StickyWindow::setX11Window(const Window window) {
-    mX11Window = window;
 }
 
 /**
@@ -482,6 +484,110 @@ StickyWindow::drawAllWindowButtons() {
         0, 0, rects.data(), rects.size(), ShapeSet, Unsorted);
 
     XFlush(mDisplay);
+}
+
+/**
+ * Start or stop the AutoShow controls timer.
+ */
+void
+StickyWindow::updateAutoShowControlsTimer() {
+    mAutoShowCornerEntered = false;
+    mAutoShowCornerActivated = false;
+
+    if (!mSettingsHelper->getBoolSetting(
+        SettingsHelper::AUTOSHOW_CONTROLS)) {
+        mAutoShowControlsTimer->stop();
+        return;
+    }
+
+    mAutoShowControlsTimer->start();
+}
+
+/**
+ * Expose controls when the selected screen corner
+ * has been reached for the configured delay.
+ */
+void
+StickyWindow::checkAutoShowCorner() {
+    // Ignore corner activation while dragging or resizing.
+    if (mIsMouseClicked) {
+        mAutoShowCornerEntered = false;
+        mAutoShowCornerActivated = false;
+        return;
+    }
+
+    // Get current root window cursor position.
+    Window rootWindow = None, childWindow = None;
+    int rootX = 0, rootY = 0;
+    int windowX = 0, windowY = 0;
+    unsigned int pointerMask = 0;
+    if (!XQueryPointer(mDisplay, DefaultRootWindow(mDisplay),
+        &rootWindow, &childWindow, &rootX, &rootY, &windowX, &windowY,
+        &pointerMask)) {
+        mAutoShowCornerEntered = false;
+        mAutoShowCornerActivated = false;
+        return;
+    }
+
+    // Determine selected corner.
+    const QString CORNER = mSettingsHelper->getStringSetting(
+        SettingsHelper::AUTOSHOW_CORNER);
+
+    const bool IS_LEFT = CORNER.endsWith("Left", Qt::CaseInsensitive);
+    const bool IS_RIGHT = CORNER.endsWith("Right", Qt::CaseInsensitive);
+    const bool IS_TOP = CORNER.startsWith("Top", Qt::CaseInsensitive);
+    const bool IS_BOTTOM = CORNER.startsWith("Bottom",
+        Qt::CaseInsensitive);
+
+    // Check whether cursor is inside the selected corner.
+    const int SCREEN_WIDTH = DisplayWidth(mDisplay, DefaultScreen(
+        mDisplay));
+    const int SCREEN_HEIGHT = DisplayHeight(mDisplay, DefaultScreen(
+        mDisplay));
+
+    const bool AT_LEFT = rootX <= 1;
+    const bool AT_RIGHT = rootX >= SCREEN_WIDTH - 2;
+    const bool AT_TOP = rootY <= 1;
+    const bool AT_BOTTOM = rootY >= SCREEN_HEIGHT - 2;
+
+    const bool IN_CORNER =
+        ((IS_LEFT && AT_LEFT) || (IS_RIGHT && AT_RIGHT)) &&
+        ((IS_TOP && AT_TOP) || (IS_BOTTOM && AT_BOTTOM));
+    if (!IN_CORNER) {
+        mAutoShowCornerEntered = false;
+        mAutoShowCornerActivated = false;
+        return;
+    }
+
+    // Don't repeatedly activate while remaining in the corner.
+    if (mAutoShowCornerActivated) {
+        return;
+    }
+
+    // Start dwell-time measurement on corner entry.
+    if (!mAutoShowCornerEntered) {
+        mAutoShowCornerEntered = true;
+        mAutoShowCornerEnteredAt = chrono::steady_clock::now();
+    }
+
+    // Wait for configured delay.
+    const int DELAY_MS = mSettingsHelper->getIntSetting(
+        SettingsHelper::AUTOSHOW_DELAY) * 1000;
+
+    const long long ELAPSED_MS = chrono::duration_cast<
+        chrono::milliseconds>(chrono::steady_clock::now() -
+            mAutoShowCornerEnteredAt).count();
+    if (ELAPSED_MS < DELAY_MS) {
+        return;
+    }
+
+    // Expose controls through the existing visibility system.
+    mAutoShowCornerActivated = true;
+    if (!mSettingsHelper->getConfigMode()) {
+        mSettingsHelper->setConfigMode(true);
+        updateAutoHideControlsTimer();
+        draw();
+    }
 }
 
 /**
@@ -895,7 +1001,10 @@ void
 StickyWindow::receiveConfigDialogUpdatedEvent() {
 
     maybeAdjustWindowOverhang();
+
+    updateAutoShowControlsTimer();
     updateAutoHideControlsTimer();
+
     setWindowStickPosition(mX11Window);
     rangeCheckPreferredDesktopSetting();
 
@@ -1100,15 +1209,11 @@ StickyWindow::maybeAdjustWindowOverhang() {
     // the safest position where all is on screen. resizeWindowToPoint()
     // ensures the window is always smaller than screen / desktop size.
     if (doesWindowOverhang) {
-        const bool ALLOW_OVERHANG = mSettingsHelper->
-            getBoolSetting(SettingsHelper::DESKTOP_OVERHANG);
-        if (!ALLOW_OVERHANG) {
-            mSettingsHelper->setWindowXPos(windowTopLeft->x());
-            mSettingsHelper->setWindowYPos(windowTopLeft->y());
-            XMoveWindow(mDisplay, mX11Window,
-                mSettingsHelper->getWindowXPos(),
-                mSettingsHelper->getWindowYPos());
-        }
+        mSettingsHelper->setWindowXPos(windowTopLeft->x());
+        mSettingsHelper->setWindowYPos(windowTopLeft->y());
+        XMoveWindow(mDisplay, mX11Window,
+            mSettingsHelper->getWindowXPos(),
+            mSettingsHelper->getWindowYPos());
     }
 }
 

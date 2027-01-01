@@ -24,22 +24,23 @@ typedef chrono::steady_clock Clock;
 
 // Qt libraries.
 #include <QApplication>
-#include <QSettings>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDir>
+#include <QFileInfo>
 #include <QImage>
+#include <QLineEdit>
+#include <QMouseEvent>
 #include <QPoint>
+#include <QPointer>
 #include <QRect>
+#include <QScrollArea>
 #include <QSize>
 #include <QString>
-#include <QCheckBox>
-#include <QLineEdit>
-#include <QScrollArea>
-#include <QMouseEvent>
-#include <QFileInfo>
-#include <QDir>
+#include <QSettings>
+#include <QStyleOptionFrame>
 #include <QTimer>
 #include <QToolTip>
-#include <QStyleOptionFrame>
-#include <QPointer>
 
 // x11 libraries.
 #include <X11/Xlib.h>
@@ -60,7 +61,7 @@ typedef chrono::steady_clock Clock;
 #include <sys/resource.h>
 
 // Application libraries.
-#include "AutoHideDelayHints.h"
+#include "AutoShowHideDelayHints.h"
 #include "DesktopPreferenceHints.h"
 #include "OpacityHints.h"
 #include "FontSizeHints.h"
@@ -96,3 +97,7 @@ typedef chrono::steady_clock Clock;
       (unsigned short)(((g) * (a)) / 255), \
       (unsigned short)(((b) * (a)) / 255), \
       (unsigned short)((a) * 257) }
+
+
+// Application libraries.
+#include "ComboboxDelegate.h"

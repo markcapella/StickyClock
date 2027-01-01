@@ -16,11 +16,6 @@ class StickyWindow {
             PointerMotionMask | ButtonPressMask | ButtonReleaseMask |
             ExposureMask;
 
-        static inline constexpr chrono::milliseconds
-            CURSOR_WATCHER_DELAY_MS{5};
-        static inline constexpr chrono::milliseconds
-            CLICK_LEN_MS{25};
-
         // Constructor.
         StickyWindow();
         ~StickyWindow();
@@ -68,10 +63,6 @@ class StickyWindow {
         Window getX11Window() const;
 
     private:
-        /**
-         * This method sets StickyWindows internal x11 window.
-         */
-        void setX11Window(const Window window);
 
         /**
          * Create a new X11 window with appropriate decorations.
@@ -115,6 +106,17 @@ class StickyWindow {
          * Draw all visible buttons.
          */
         void drawAllWindowButtons();
+
+        /**
+         * Start or stop the AutoShow controls timer.
+         */
+        void updateAutoShowControlsTimer();
+
+        /**
+         * Expose controls when the selected screen corner
+         * has been reached for the configured delay.
+         */
+        void checkAutoShowCorner();
 
         /**
          * Set visibility state of the four corner control buttons on
@@ -263,6 +265,12 @@ class StickyWindow {
 
         vector<Button*> mButtons;
         mutable recursive_mutex mButtonsMutLock;
+
+        unique_ptr<QTimer> mAutoShowControlsTimer{nullptr};
+        chrono::steady_clock::time_point mAutoShowCornerEnteredAt{};
+        bool mAutoShowCornerEntered = false;
+        bool mAutoShowCornerActivated = false;
+
         unique_ptr<QTimer> mAutoHideControlsTimer{nullptr};
 
         PinButton* mPinButton = nullptr;

@@ -43,6 +43,11 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QDialog(parent) {
     QScrollArea* scrollArea = new QScrollArea();
     scrollArea->setWidget(formContainer);
     scrollArea->setWidgetResizable(true);
+    scrollArea->setStyleSheet(
+        "QScrollBar:vertical { width: 6px; background: #f5f6f7; } "
+        "QScrollBar::handle:vertical { background: #5294e2; "
+            "min-height: 30px; }"
+    );
 
     // The whole thing wraps up into vbox layout.
     mMainLayout = new QVBoxLayout(this);
@@ -170,6 +175,22 @@ ConfigDialog::loadConfigDialog() {
                     sliderEditWidget->setSliderPosition(VALUE);
             }
             continue;
+        }
+
+        // Load QComboBox for AUTOSHOW_CORNER.
+        if (THIS_VALUETYPE == COMBOBOX_VALUETYPE) {
+            if (THIS_KEY == SettingsHelper::AUTOSHOW_CORNER) {
+                QComboBox* comboWidget = qobject_cast<QComboBox*>
+                    (mFormLayout->itemAt(i, QFormLayout::FieldRole)->
+                        widget());
+                if (comboWidget) {
+                    const QString LANG = mSettingsHelper->
+                        getStringSetting(SettingsHelper::AUTOSHOW_CORNER);
+                    const int LANG_INDEX = CORNER_OPTIONS.indexOf(LANG);
+                    comboWidget->setCurrentIndex(LANG_INDEX);
+                }
+                continue;
+            }
         }
     }
 }
@@ -299,20 +320,6 @@ ConfigDialog::createConfigDialog() {
             sliderEditWidget->setFixedWidth(120);
             mFormLayout->addRow(THIS_KEY, sliderEditWidget);
 
-            // Nice tooltip on slow hover.
-            if (THIS_KEY == SettingsHelper::AUTOHIDE_DELAY) {
-                connect(sliderEditWidget, &QSlider::valueChanged,
-                    sliderEditWidget, [sliderEditWidget] (int value) {
-                    const QString TOOLTIP_TEXT = QString::number(value) +
-                        " seconds";
-                    QToolTip::showText(QCursor::pos(), TOOLTIP_TEXT,
-                        sliderEditWidget);
-                });
-                sliderEditWidget->installEventFilter(
-                    new AutoHideDelayHints(sliderEditWidget));
-                continue;
-            }
-
             if (THIS_KEY == SettingsHelper::PREFERRED_DESKTOP) {
                 // Sliders with tick marks get Fusion stlye.
                 sliderEditWidget->setTickInterval(1);
@@ -334,6 +341,34 @@ ConfigDialog::createConfigDialog() {
                 });
                 sliderEditWidget->installEventFilter(
                     new DesktopPreferenceHints(sliderEditWidget));
+                continue;
+            }
+
+            // Nice tooltip on slow hover.
+            if (THIS_KEY == SettingsHelper::AUTOSHOW_DELAY) {
+                connect(sliderEditWidget, &QSlider::valueChanged,
+                    sliderEditWidget, [sliderEditWidget] (int value) {
+                    const QString TOOLTIP_TEXT = QString::number(value) +
+                        (value == 1 ? " second" : " seconds");
+                    QToolTip::showText(QCursor::pos(), TOOLTIP_TEXT,
+                        sliderEditWidget);
+                });
+                sliderEditWidget->installEventFilter(
+                    new AutoShowHideDelayHints(sliderEditWidget));
+                continue;
+            }
+
+            // Nice tooltip on slow hover.
+            if (THIS_KEY == SettingsHelper::AUTOHIDE_DELAY) {
+                connect(sliderEditWidget, &QSlider::valueChanged,
+                    sliderEditWidget, [sliderEditWidget] (int value) {
+                    const QString TOOLTIP_TEXT = QString::number(value) +
+                        (value == 1 ? " second" : " seconds");
+                    QToolTip::showText(QCursor::pos(), TOOLTIP_TEXT,
+                        sliderEditWidget);
+                });
+                sliderEditWidget->installEventFilter(
+                    new AutoShowHideDelayHints(sliderEditWidget));
                 continue;
             }
 
@@ -364,6 +399,19 @@ ConfigDialog::createConfigDialog() {
                 });
                 sliderEditWidget->installEventFilter(
                     new OpacityHints(sliderEditWidget));
+                continue;
+            }
+        }
+
+        // Create QComboBox for AUTOSHOW_CORNER.
+        if (THIS_VALUETYPE == COMBOBOX_VALUETYPE) {
+            if (THIS_KEY == SettingsHelper::AUTOSHOW_CORNER) {
+                QComboBox* comboWidget = new QComboBox(this);
+                comboWidget->setItemDelegate(new ComboboxDelegate(
+                    comboWidget));
+                comboWidget->addItems(CORNER_OPTIONS);
+                comboWidget->setObjectName(THIS_KEY);
+                mFormLayout->addRow(THIS_KEY, comboWidget);
                 continue;
             }
         }
@@ -450,6 +498,20 @@ ConfigDialog::okConfigDialog() {
                 mSettingsHelper->setIntSetting(THIS_KEY, VALUE);
             }
             continue;
+        }
+
+        // Accept QComboBox of AUTOSHOW_CORNER.
+        if (THIS_VALUETYPE == COMBOBOX_VALUETYPE) {
+            if (THIS_KEY == SettingsHelper::AUTOSHOW_CORNER) {
+                QComboBox* comboWidget = nullptr;
+                comboWidget = qobject_cast<QComboBox*>(mFormLayout->
+                    itemAt(i, QFormLayout::FieldRole)->widget());
+                if (comboWidget) {
+                    const QString VALUE = comboWidget->currentText();
+                    mSettingsHelper->setStringSetting(THIS_KEY, VALUE);
+                }
+                continue;
+            }
         }
     }
 

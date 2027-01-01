@@ -12,40 +12,40 @@ enum SettingsPropertyType {
     BOOL_VALUETYPE,
     COLOR_VALUETYPE,
     SLIDER_VALUETYPE,
-    DIVIDER_VALUETYPE
+    DIVIDER_VALUETYPE,
+    COMBOBOX_VALUETYPE
 };
 
 class SettingsHelper {
     #define IC_QString static inline const QString
 
     public:
+
         // Configurable.
-        IC_QString ON_TOP_INSTEAD = "Stick to Top";
-        IC_QString ALLOW_DESKTOP_DRAG = "Allow Desktop Drag";
-        IC_QString PREFERRED_DESKTOP = "Preferred Desktop";
-        IC_QString DESKTOP_OVERHANG = "Allow Desktop Overhang";
-        IC_QString DIVIDER_0 = "divider00";
-
-        IC_QString AUTOHIDE_CONTROLS = "Auto hide Controls";
-        IC_QString AUTOHIDE_DELAY = "Auto hide Delay";
-        IC_QString DIVIDER_1 = "divider01";
-
-        IC_QString BACKGROUND_COLOR = "Background Color";
-        IC_QString BACKGROUND_OPACITY = "Background Opacity";
-        IC_QString DIVIDER_2 = "divider02";
-
-        IC_QString PANEL_OUTLINE_COLOR = "Outline Color";
-        IC_QString PANEL_OUTLINE_OPACITY = "Outline Opacity";
-        IC_QString DIVIDER_3 = "divider03";
-
         IC_QString TEXT_COLOR = "Text Color";
         IC_QString TEXT_OPACITY = "Text Opacity";
         IC_QString TEXT_SIZE = "Text Size";
-        IC_QString DIVIDER_4 = "divider04";
+
+        IC_QString PANEL_OUTLINE_COLOR = "Outline Color";
+        IC_QString PANEL_OUTLINE_OPACITY = "Outline Opacity";
+
+        IC_QString BACKGROUND_COLOR = "Background Color";
+        IC_QString BACKGROUND_OPACITY = "Background Opacity";
 
         IC_QString SHOW_WEED_CLOCK = "Observe Weedclock Time";
         IC_QString WEED_CLOCK_COLOR = "Weedtime Color";
         IC_QString WEED_CLOCK_OPACITY = "Weedtime Opacity";
+
+        IC_QString ON_TOP_INSTEAD = "Stick to Top";
+        IC_QString ALLOW_DESKTOP_DRAG = "Allow Desktop Drag";
+        IC_QString PREFERRED_DESKTOP = "Preferred Desktop";
+
+        IC_QString AUTOSHOW_CONTROLS = "Auto show Controls";
+        IC_QString AUTOSHOW_DELAY = "Auto show Delay";
+        IC_QString AUTOSHOW_CORNER = "Auto show Corner";
+
+        IC_QString AUTOHIDE_CONTROLS = "Auto hide Controls";
+        IC_QString AUTOHIDE_DELAY = "Auto hide Delay";
 
 
         // Settings property struct.
@@ -60,48 +60,35 @@ class SettingsHelper {
         // App configurables. Entries determine order of
         // appearance in Dialog.
         static inline const vector<SettingsProperty> PROPERTIES = {
-            { .name = ON_TOP_INSTEAD,
-              .valueType = BOOL_VALUETYPE, .initialValue = "true",
+            { .name = TEXT_COLOR,
+              .valueType = COLOR_VALUETYPE, .initialValue = "black",
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
-
-            { .name = ALLOW_DESKTOP_DRAG,
-              .valueType = BOOL_VALUETYPE, .initialValue = "true",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
+            { .name = TEXT_OPACITY,
+              .valueType = SLIDER_VALUETYPE, .initialValue = "255",
+              .rangeMinimum = 0, .rangeMaximum = 255
             },
-
-            { .name = PREFERRED_DESKTOP,
-              .valueType = SLIDER_VALUETYPE, .initialValue = "-1",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
+            { .name = TEXT_SIZE,
+              .valueType = SLIDER_VALUETYPE, .initialValue = "42",
+              .rangeMinimum = 10, .rangeMaximum = 80
             },
-
-            { .name = DESKTOP_OVERHANG,
-              .valueType = BOOL_VALUETYPE, .initialValue = "false",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
-            },
-
-            { .name = DIVIDER_0,
+            { .name = "divider20",
               .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
 
-            { .name = AUTOHIDE_CONTROLS,
-              .valueType = BOOL_VALUETYPE, .initialValue = "false",
+            { .name = PANEL_OUTLINE_COLOR,
+              .valueType = COLOR_VALUETYPE, .initialValue = "blue",
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
-
-            { .name = AUTOHIDE_DELAY,
-              .valueType = SLIDER_VALUETYPE, .initialValue = "4",
-              .rangeMinimum = 1, .rangeMaximum = 9
+            { .name = PANEL_OUTLINE_OPACITY,
+              .valueType = SLIDER_VALUETYPE, .initialValue = "255",
+              .rangeMinimum = 0, .rangeMaximum = 255
             },
-
-            { .name = DIVIDER_1,
+            { .name = "divider10",
               .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
@@ -112,53 +99,12 @@ class SettingsHelper {
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
-
             { .name = BACKGROUND_OPACITY,
               .valueType = SLIDER_VALUETYPE, .initialValue = "255",
               .rangeMinimum = 0, .rangeMaximum = 255
             },
-
-            { .name = DIVIDER_2,
+            { .name = "divider00",
               .valueType = DIVIDER_VALUETYPE, .initialValue = "05",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
-            },
-
-            { .name = PANEL_OUTLINE_COLOR,
-              .valueType = COLOR_VALUETYPE, .initialValue = "blue",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
-            },
-
-            { .name = PANEL_OUTLINE_OPACITY,
-              .valueType = SLIDER_VALUETYPE, .initialValue = "255",
-              .rangeMinimum = 0, .rangeMaximum = 255
-            },
-
-            { .name = DIVIDER_3,
-              .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
-            },
-
-            { .name = TEXT_COLOR,
-              .valueType = COLOR_VALUETYPE, .initialValue = "black",
-              .rangeMinimum = numeric_limits<int>::min(),
-              .rangeMaximum = numeric_limits<int>::max()
-            },
-
-            { .name = TEXT_OPACITY,
-              .valueType = SLIDER_VALUETYPE, .initialValue = "255",
-              .rangeMinimum = 0, .rangeMaximum = 255
-            },
-
-            { .name = TEXT_SIZE,
-              .valueType = SLIDER_VALUETYPE, .initialValue = "42",
-              .rangeMinimum = 10, .rangeMaximum = 80
-            },
-
-            { .name = DIVIDER_4,
-              .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
@@ -168,16 +114,71 @@ class SettingsHelper {
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
-
             { .name = WEED_CLOCK_COLOR,
               .valueType = COLOR_VALUETYPE, .initialValue = "#00faff",
               .rangeMinimum = numeric_limits<int>::min(),
               .rangeMaximum = numeric_limits<int>::max()
             },
-
             { .name = WEED_CLOCK_OPACITY,
               .valueType = SLIDER_VALUETYPE, .initialValue = "255",
               .rangeMinimum = 0, .rangeMaximum = 255
+            },
+            { .name = "divider30",
+              .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+
+            { .name = ON_TOP_INSTEAD,
+              .valueType = BOOL_VALUETYPE, .initialValue = "true",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+            { .name = ALLOW_DESKTOP_DRAG,
+              .valueType = BOOL_VALUETYPE, .initialValue = "true",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+            { .name = PREFERRED_DESKTOP,
+              .valueType = SLIDER_VALUETYPE, .initialValue = "-1",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+            { .name = "divider40",
+              .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+
+            { .name = AUTOSHOW_CONTROLS,
+              .valueType = BOOL_VALUETYPE, .initialValue = "true",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+            { .name = AUTOSHOW_DELAY,
+              .valueType = SLIDER_VALUETYPE, .initialValue = "0",
+              .rangeMinimum = 0, .rangeMaximum = 9
+            },
+            { .name = AUTOSHOW_CORNER,
+              .valueType = COMBOBOX_VALUETYPE,
+              .initialValue = "Top-Right",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+            { .name = "divider50",
+              .valueType = DIVIDER_VALUETYPE, .initialValue = "5",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+
+            { .name = AUTOHIDE_CONTROLS,
+              .valueType = BOOL_VALUETYPE, .initialValue = "false",
+              .rangeMinimum = numeric_limits<int>::min(),
+              .rangeMaximum = numeric_limits<int>::max()
+            },
+            { .name = AUTOHIDE_DELAY,
+              .valueType = SLIDER_VALUETYPE, .initialValue = "4",
+              .rangeMinimum = 1, .rangeMaximum = 9
             }
         };
 
@@ -259,6 +260,13 @@ class SettingsHelper {
          * Getter for user configurable XRenderColor settings.
          */
         XRenderColor getColorSetting(const QString setting);
+
+        /**
+         * Getters & setters for user configurable string settings.
+         */
+        QString getStringSetting(const QString setting);
+        void setStringSetting(const QString setting,
+            const QString value);
 
         /**
          * Each runtime start we ensure Settings keys & default values
